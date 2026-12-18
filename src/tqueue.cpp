@@ -1,95 +1,110 @@
-#include "tqueue.h"
+#ifndef TQUEUE_CPP
+#define TQUEUE_CPP
 
-TQueue::TQueue(int size) : capacity(size), count(0)
+#include "tqueue.h"
+#include <algorithm>
+#include <utility>
+
+template<class T>
+TQueue<T>::TQueue(int size) : capacity(size), count(0)
 {
   if (capacity <= 0)
     throw "Invalid queue capacity";
-  pMem = new int[capacity];
+  pMem = new T[capacity];
   head = tail = pMem;
 }
 
-TQueue::TQueue(const TQueue& other) : TQueue(other.capacity)
+template<class T>
+TQueue<T>::TQueue(const TQueue& other) : TQueue(other.capacity)
 {
   other.CopyTo(pMem);
   count = other.count;
   tail = IsFull() ? head : head + count;
 }
 
-TQueue::~TQueue()
+template<class T>
+TQueue<T>::~TQueue()
 {
   delete[] pMem;
 }
 
-int* TQueue::Next(int* position) const
+template<class T>
+T* TQueue<T>::Next(T* position) const
 {
   ++position;
   return position == pMem + capacity ? pMem : position;
 }
 
-void TQueue::CopyTo(int* destination) const
+template<class T>
+void TQueue<T>::CopyTo(T* destination) const
 {
-  int* current = head;
-  for (int i = 0; i < count; ++i)
-  {
-    destination[i] = *current;
-    current = Next(current);
-  }
+  // Сначала копируем участок от head до конца массива, затем от начала.
+  int first = std::min(count, static_cast<int>(pMem + capacity - head));
+  std::copy(head, head + first, destination);
+  std::copy(pMem, pMem + (count - first), destination + first);
 }
 
-TQueue& TQueue::operator=(const TQueue& other)
+template<class T>
+void TQueue<T>::Swap(TQueue& other) noexcept
+{
+  std::swap(capacity, other.capacity);
+  std::swap(count, other.count);
+  std::swap(pMem, other.pMem);
+  std::swap(head, other.head);
+  std::swap(tail, other.tail);
+}
+
+template<class T>
+TQueue<T>& TQueue<T>::operator=(const TQueue& other)
 {
   if (this != &other)
   {
-    int* newMem = new int[other.capacity];
-    other.CopyTo(newMem);
-
-    delete[] pMem;
-    pMem = newMem;
-    capacity = other.capacity;
-    count = other.count;
-    head = pMem;
-    tail = IsFull() ? head : head + count;
+    TQueue copy(other);
+    Swap(copy);
   }
   return *this;
 }
 
-int TQueue::GetSize() const
+template<class T>
+int TQueue<T>::GetSize() const
 {
   return count;
 }
 
-int TQueue::GetCapacity() const
+template<class T>
+int TQueue<T>::GetCapacity() const
 {
   return capacity;
 }
 
-void TQueue::Grow()
-{
-  // Убираем старший бит из максимального значения unsigned int.
-  const int maxInt = ~0u >> 1;
-  if (capacity > maxInt / 2)
-    throw "Cannot double queue capacity";
-
-  int* newMem = new int[capacity * 2];
-  CopyTo(newMem);
-  delete[] pMem;
-  pMem = newMem;
-  capacity *= 2;
-  head = pMem;
-  tail = head + count;
-}
-
-bool TQueue::IsEmpty() const
+template<class T>
+bool TQueue<T>::IsEmpty() const
 {
   return count == 0;
 }
 
-bool TQueue::IsFull() const
+template<class T>
+bool TQueue<T>::IsFull() const
 {
   return count == capacity;
 }
 
-void TQueue::Push(int value)
+template<class T>
+void TQueue<T>::Grow()
+{
+  const int maxInt = ~0u >> 1;
+  if (capacity > maxInt / 2)
+    throw "Cannot double queue capacity";
+
+  TQueue larger(capacity * 2);
+  CopyTo(larger.pMem);
+  larger.count = count;
+  larger.tail = larger.head + count;
+  Swap(larger);
+}
+
+template<class T>
+void TQueue<T>::Push(const T& value)
 {
   if (IsFull())
     Grow();
@@ -98,17 +113,21 @@ void TQueue::Push(int value)
   ++count;
 }
 
-int TQueue::Pop()
+template<class T>
+T TQueue<T>::Pop()
 {
-  int value = Front();
+  T value = Front();
   head = Next(head);
   --count;
   return value;
 }
 
-int TQueue::Front() const
+template<class T>
+T TQueue<T>::Front() const
 {
   if (IsEmpty())
     throw "Queue is empty";
   return *head;
 }
+
+#endif

@@ -2,18 +2,20 @@
 #define TQUEUE_H
 
 // Кольцевая очередь. Первым добавили — первым извлекли.
+template<class T = int>
 class TQueue
 {
 private:
   int capacity;
   int count;
-  int* head; // первый элемент
-  int* tail; // место следующей вставки
-  int* pMem;
+  T* head; // первый элемент
+  T* tail; // место следующей вставки
+  T* pMem;
 
   void Grow();
-  int* Next(int* position) const;
-  void CopyTo(int* destination) const;
+  void Swap(TQueue& other) noexcept;
+  T* Next(T* position) const;
+  void CopyTo(T* destination) const;
 
 public:
   explicit TQueue(int size = 10);
@@ -26,9 +28,12 @@ public:
   bool IsEmpty() const;
   bool IsFull() const;
 
-  void Push(int value);
-  int Pop();
-  int Front() const;
+  void Push(const T& value);
+  T Pop();
+  T Front() const;
 };
+
+// Компилятору нужны определения методов для каждого типа T.
+#include "../src/tqueue.cpp"
 
 #endif

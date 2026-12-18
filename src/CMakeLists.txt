@@ -1,2 +1,3 @@
-add_library(stack_queue STATIC tstack.cpp tqueue.cpp)
-target_include_directories(stack_queue PUBLIC ${PROJECT_SOURCE_DIR}/include)
+# Определения шаблонов подключаются из заголовочных файлов.
+add_library(stack_queue INTERFACE)
+target_include_directories(stack_queue INTERFACE ${PROJECT_SOURCE_DIR}/include)

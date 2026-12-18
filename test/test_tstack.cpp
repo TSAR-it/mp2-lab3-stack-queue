@@ -140,3 +140,36 @@ TEST(TStack, preserves_order_through_multiple_expansions)
   for (int i = 0; i < 100; ++i)
     ASSERT_EQ(99 - i, stack.Pop());
 }
+
+TEST(TStack, keeps_original_elements_if_copy_fails_during_growth)
+{
+  struct Item
+  {
+    bool rejectCopy = false;
+
+    Item& operator=(const Item& other)
+    {
+      if (other.rejectCopy)
+        throw "Copy failed";
+      rejectCopy = true;
+      return *this;
+    }
+  };
+
+  TStack<Item> stack(1);
+  stack.Push(Item{});
+
+  EXPECT_THROW(stack.Push(Item{}), const char*);
+  EXPECT_EQ(1, stack.GetSize());
+  EXPECT_EQ(1, stack.GetCapacity());
+}
+
+TEST(TStack, preserves_fractional_values_during_growth)
+{
+  TStack<double> stack(1);
+  stack.Push(1.25);
+  stack.Push(2.5);
+  stack.Pop();
+
+  EXPECT_DOUBLE_EQ(1.25, stack.Pop());
+}

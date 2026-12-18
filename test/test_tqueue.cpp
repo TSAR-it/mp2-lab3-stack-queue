@@ -1,4 +1,6 @@
 #include "tqueue.h"
+#include "tstack.h"
+#include <string>
 
 #include <gtest/gtest.h>
 
@@ -220,4 +222,37 @@ TEST(TQueue, assigned_queue_can_grow_after_source_is_destroyed)
 
   for (int i = 3; i <= 5; ++i)
     ASSERT_EQ(i, target.Pop());
+}
+
+TEST(TQueue, preserves_records_when_growing_after_wraparound)
+{
+  struct Student
+  {
+    std::string name;
+    int group;
+  };
+
+  TQueue<Student> queue(2);
+  queue.Push({"Alice", 1});
+  queue.Push({"Bob", 2});
+  queue.Pop();
+  queue.Push({"Carol", 3});
+  queue.Push({"Dave", 4});
+
+  EXPECT_EQ("Bob", queue.Pop().name);
+  EXPECT_EQ("Carol", queue.Pop().name);
+  EXPECT_EQ(4, queue.Pop().group);
+}
+
+TEST(TQueue, stores_independent_copies_of_stacks)
+{
+  TStack<std::string> stack(1);
+  stack.Push("first");
+  TQueue<TStack<std::string>> queue(1);
+  queue.Push(stack);
+  stack.Push("second");
+  queue.Push(stack);
+
+  EXPECT_EQ("first", queue.Pop().Top());
+  EXPECT_EQ("second", queue.Pop().Top());
 }

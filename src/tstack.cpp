@@ -1,92 +1,116 @@
-#include "tstack.h"
+#ifndef TSTACK_CPP
+#define TSTACK_CPP
 
-TStack::TStack(int size) : capacity(size), count(0)
+#include "tstack.h"
+#include <algorithm>
+#include <utility>
+
+template<class T>
+TStack<T>::TStack(int size) : capacity(size), count(0)
 {
   if (capacity <= 0)
     throw "Invalid stack capacity";
-  pMem = new int[capacity];
+  pMem = new T[capacity];
 }
 
-TStack::TStack(const TStack& other) : TStack(other.capacity)
+template<class T>
+TStack<T>::TStack(const TStack& other) : TStack(other.capacity)
 {
+  other.CopyTo(pMem);
   count = other.count;
-  for (int i = 0; i < count; ++i)
-    pMem[i] = other.pMem[i];
 }
 
-TStack::~TStack()
+template<class T>
+TStack<T>::~TStack()
 {
   delete[] pMem;
 }
 
-TStack& TStack::operator=(const TStack& other)
+template<class T>
+void TStack<T>::CopyTo(T* destination) const
+{
+  std::copy(pMem, pMem + count, destination);
+}
+
+template<class T>
+void TStack<T>::Swap(TStack& other) noexcept
+{
+  std::swap(capacity, other.capacity);
+  std::swap(count, other.count);
+  std::swap(pMem, other.pMem);
+}
+
+template<class T>
+TStack<T>& TStack<T>::operator=(const TStack& other)
 {
   if (this != &other)
   {
-    int* newMem = new int[other.capacity];
-    for (int i = 0; i < other.count; ++i)
-      newMem[i] = other.pMem[i];
-
-    delete[] pMem;
-    pMem = newMem;
-    capacity = other.capacity;
-    count = other.count;
+    TStack copy(other);
+    Swap(copy);
   }
   return *this;
 }
 
-int TStack::GetSize() const
+template<class T>
+int TStack<T>::GetSize() const
 {
   return count;
 }
 
-int TStack::GetCapacity() const
+template<class T>
+int TStack<T>::GetCapacity() const
 {
   return capacity;
 }
 
-void TStack::Grow()
-{
-  // Убираем старший бит из максимального значения unsigned int.
-  const int maxInt = ~0u >> 1;
-  if (capacity > maxInt / 2)
-    throw "Cannot double stack capacity";
-
-  int* newMem = new int[capacity * 2];
-  for (int i = 0; i < count; ++i)
-    newMem[i] = pMem[i];
-  delete[] pMem;
-  pMem = newMem;
-  capacity *= 2;
-}
-
-bool TStack::IsEmpty() const
+template<class T>
+bool TStack<T>::IsEmpty() const
 {
   return count == 0;
 }
 
-bool TStack::IsFull() const
+template<class T>
+bool TStack<T>::IsFull() const
 {
   return count == capacity;
 }
 
-void TStack::Push(int value)
+template<class T>
+void TStack<T>::Grow()
+{
+  const int maxInt = ~0u >> 1;
+  if (capacity > maxInt / 2)
+    throw "Cannot double stack capacity";
+
+  TStack larger(capacity * 2);
+  CopyTo(larger.pMem);
+  larger.count = count;
+  Swap(larger);
+}
+
+template<class T>
+void TStack<T>::Push(const T& value)
 {
   if (IsFull())
     Grow();
-  pMem[count++] = value;
+  pMem[count] = value;
+  ++count;
 }
 
-int TStack::Pop()
+template<class T>
+T TStack<T>::Pop()
 {
-  int value = Top();
+  T value = Top();
   --count;
   return value;
 }
 
-int TStack::Top() const
+template<class T>
+T TStack<T>::Top() const
 {
   if (IsEmpty())
     throw "Stack is empty";
   return pMem[count - 1];
 }
+
+#endif
