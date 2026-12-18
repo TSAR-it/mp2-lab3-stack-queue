@@ -1,22 +1,36 @@
 #include "tqueue.h"
 
+#include <limits>
 #include <stdexcept>
 
-TQueue::TQueue(int size) : capacity(size), count(0), head(0), tail(0)
+TQueue::TQueue(int size) : capacity(size), count(0)
 {
   if (capacity <= 0)
     throw std::invalid_argument("Invalid queue capacity");
   data = std::make_unique<int[]>(capacity);
+  head = tail = data.get();
 }
 
 TQueue::TQueue(const TQueue& other) : TQueue(other.capacity)
 {
-  // Копируем в порядке извлечения, даже если очередь пересекает конец массива.
-  int index = other.head;
-  for (int i = 0; i < other.count; ++i)
+  other.CopyTo(data.get());
+  count = other.count;
+  tail = IsFull() ? head : head + count;
+}
+
+int* TQueue::Next(int* position) const
+{
+  ++position;
+  return position == data.get() + capacity ? data.get() : position;
+}
+
+void TQueue::CopyTo(int* destination) const
+{
+  int* current = head;
+  for (int i = 0; i < count; ++i)
   {
-    Push(other.data[index]);
-    index = (index + 1) % capacity;
+    destination[i] = *current;
+    current = Next(current);
   }
 }
 
@@ -39,6 +53,24 @@ int TQueue::GetSize() const
   return count;
 }
 
+int TQueue::GetCapacity() const
+{
+  return capacity;
+}
+
+void TQueue::Grow()
+{
+  if (capacity > std::numeric_limits<int>::max() / 2)
+    throw std::length_error("Cannot double queue capacity");
+
+  auto newData = std::make_unique<int[]>(capacity * 2);
+  CopyTo(newData.get());
+  data.swap(newData);
+  capacity *= 2;
+  head = data.get();
+  tail = head + count;
+}
+
 bool TQueue::IsEmpty() const
 {
   return count == 0;
@@ -52,16 +84,16 @@ bool TQueue::IsFull() const
 void TQueue::Push(int value)
 {
   if (IsFull())
-    throw std::overflow_error("Queue is full");
-  data[tail] = value;
-  tail = (tail + 1) % capacity;
+    Grow();
+  *tail = value;
+  tail = Next(tail);
   ++count;
 }
 
 int TQueue::Pop()
 {
   int value = Front();
-  head = (head + 1) % capacity;
+  head = Next(head);
   --count;
   return value;
 }
@@ -70,5 +102,5 @@ int TQueue::Front() const
 {
   if (IsEmpty())
     throw std::underflow_error("Queue is empty");
-  return data[head];
+  return *head;
 }

@@ -1,6 +1,7 @@
 #include "tstack.h"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
 TStack::TStack(int size) : capacity(size), count(0)
@@ -33,6 +34,22 @@ int TStack::GetSize() const
   return count;
 }
 
+int TStack::GetCapacity() const
+{
+  return capacity;
+}
+
+void TStack::Grow()
+{
+  if (capacity > std::numeric_limits<int>::max() / 2)
+    throw std::length_error("Cannot double stack capacity");
+
+  auto newData = std::make_unique<int[]>(capacity * 2);
+  std::copy_n(data.get(), count, newData.get());
+  data.swap(newData);
+  capacity *= 2;
+}
+
 bool TStack::IsEmpty() const
 {
   return count == 0;
@@ -46,7 +63,7 @@ bool TStack::IsFull() const
 void TStack::Push(int value)
 {
   if (IsFull())
-    throw std::overflow_error("Stack is full");
+    Grow();
   data[count++] = value;
 }
 

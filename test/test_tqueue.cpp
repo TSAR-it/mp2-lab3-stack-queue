@@ -42,12 +42,14 @@ TEST(TQueue, uses_all_available_space)
   EXPECT_TRUE(queue.IsFull());
 }
 
-TEST(TQueue, rejects_push_when_full)
+TEST(TQueue, doubles_capacity_when_full)
 {
   TQueue queue(1);
   queue.Push(3);
 
-  EXPECT_THROW(queue.Push(8), std::overflow_error);
+  queue.Push(8);
+
+  EXPECT_EQ(2, queue.GetCapacity());
 }
 
 TEST(TQueue, can_reuse_single_slot)
@@ -165,4 +167,58 @@ TEST(TQueue, assignment_preserves_wrapped_order)
   target = queue;
 
   EXPECT_EQ(7, target.Pop());
+}
+
+TEST(TQueue, preserves_order_through_multiple_expansions)
+{
+  TQueue queue(1);
+  for (int i = 0; i < 100; ++i)
+    queue.Push(i);
+
+  for (int i = 0; i < 100; ++i)
+    ASSERT_EQ(i, queue.Pop());
+}
+
+TEST(TQueue, grows_after_wraparound_and_keeps_fifo_order)
+{
+  TQueue queue(3);
+  for (int i = 1; i <= 3; ++i)
+    queue.Push(i);
+  queue.Pop();
+  queue.Pop();
+  queue.Push(4);
+  queue.Push(5);
+  queue.Push(6);
+
+  for (int i = 3; i <= 6; ++i)
+    ASSERT_EQ(i, queue.Pop());
+}
+
+TEST(TQueue, reuses_free_slots_before_growing)
+{
+  TQueue queue(3);
+  for (int i = 0; i < 3; ++i)
+    queue.Push(i);
+  for (int i = 0; i < 100; ++i)
+  {
+    queue.Pop();
+    queue.Push(i);
+  }
+
+  EXPECT_EQ(3, queue.GetCapacity());
+}
+
+TEST(TQueue, assigned_queue_can_grow_after_source_is_destroyed)
+{
+  TQueue target(1);
+  {
+    TQueue source(2);
+    source.Push(3);
+    source.Push(4);
+    target = source;
+  }
+  target.Push(5);
+
+  for (int i = 3; i <= 5; ++i)
+    ASSERT_EQ(i, target.Pop());
 }

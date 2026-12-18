@@ -9,9 +9,13 @@ class TQueue
 private:
   int capacity;
   int count;
-  int head; // индекс первого элемента
-  int tail; // индекс для следующей вставки
+  int* head; // первый элемент
+  int* tail; // место следующей вставки
   std::unique_ptr<int[]> data;
+
+  void Grow();
+  int* Next(int* position) const;
+  void CopyTo(int* destination) const;
 
 public:
   explicit TQueue(int size = 10);
@@ -19,6 +23,7 @@ public:
   TQueue& operator=(const TQueue& other);
 
   int GetSize() const;
+  int GetCapacity() const;
   bool IsEmpty() const;
   bool IsFull() const;
 

@@ -42,12 +42,14 @@ TEST(TStack, uses_all_available_space)
   EXPECT_TRUE(stack.IsFull());
 }
 
-TEST(TStack, rejects_push_when_full)
+TEST(TStack, doubles_capacity_when_full)
 {
   TStack stack(1);
   stack.Push(3);
 
-  EXPECT_THROW(stack.Push(8), std::overflow_error);
+  stack.Push(8);
+
+  EXPECT_EQ(2, stack.GetCapacity());
 }
 
 TEST(TStack, can_reuse_single_slot)
@@ -128,4 +130,14 @@ TEST(TStack, self_assignment_keeps_elements)
   stack = stack;
 
   EXPECT_EQ(7, stack.Pop());
+}
+
+TEST(TStack, preserves_order_through_multiple_expansions)
+{
+  TStack stack(1);
+  for (int i = 0; i < 100; ++i)
+    stack.Push(i);
+
+  for (int i = 0; i < 100; ++i)
+    ASSERT_EQ(99 - i, stack.Pop());
 }

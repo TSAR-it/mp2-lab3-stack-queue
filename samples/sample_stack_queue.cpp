@@ -13,8 +13,8 @@ int main()
     return 1;
   }
 
-  TStack stack(size);
-  TQueue queue(size);
+  TStack stack;
+  TQueue queue;
   std::cout << "Введите целые числа: ";
   for (int i = 0; i < size; ++i)
   {

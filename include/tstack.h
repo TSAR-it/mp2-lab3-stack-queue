@@ -11,12 +11,15 @@ private:
   int count;
   std::unique_ptr<int[]> data;
 
+  void Grow();
+
 public:
   explicit TStack(int size = 10);
   TStack(const TStack& other);
   TStack& operator=(const TStack& other);
 
   int GetSize() const;
+  int GetCapacity() const;
   bool IsEmpty() const;
   bool IsFull() const;
 
