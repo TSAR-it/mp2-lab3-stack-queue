@@ -1,21 +1,20 @@
 #ifndef TSTACK_H
 #define TSTACK_H
 
-#include <memory>
-
 // Стек на массиве. Последним добавили — первым извлекли.
 class TStack
 {
 private:
   int capacity;
   int count;
-  std::unique_ptr<int[]> data;
+  int* pMem;
 
   void Grow();
 
 public:
   explicit TStack(int size = 10);
   TStack(const TStack& other);
+  ~TStack();
   TStack& operator=(const TStack& other);
 
   int GetSize() const;

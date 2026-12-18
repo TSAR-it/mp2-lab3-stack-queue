@@ -7,21 +7,26 @@ TQueue::TQueue(int size) : capacity(size), count(0)
 {
   if (capacity <= 0)
     throw std::invalid_argument("Invalid queue capacity");
-  data = std::make_unique<int[]>(capacity);
-  head = tail = data.get();
+  pMem = new int[capacity];
+  head = tail = pMem;
 }
 
 TQueue::TQueue(const TQueue& other) : TQueue(other.capacity)
 {
-  other.CopyTo(data.get());
+  other.CopyTo(pMem);
   count = other.count;
   tail = IsFull() ? head : head + count;
+}
+
+TQueue::~TQueue()
+{
+  delete[] pMem;
 }
 
 int* TQueue::Next(int* position) const
 {
   ++position;
-  return position == data.get() + capacity ? data.get() : position;
+  return position == pMem + capacity ? pMem : position;
 }
 
 void TQueue::CopyTo(int* destination) const
@@ -38,12 +43,15 @@ TQueue& TQueue::operator=(const TQueue& other)
 {
   if (this != &other)
   {
-    TQueue copy(other);
-    data.swap(copy.data);
-    capacity = copy.capacity;
-    count = copy.count;
-    head = copy.head;
-    tail = copy.tail;
+    int* newMem = new int[other.capacity];
+    other.CopyTo(newMem);
+
+    delete[] pMem;
+    pMem = newMem;
+    capacity = other.capacity;
+    count = other.count;
+    head = pMem;
+    tail = IsFull() ? head : head + count;
   }
   return *this;
 }
@@ -63,11 +71,12 @@ void TQueue::Grow()
   if (capacity > std::numeric_limits<int>::max() / 2)
     throw std::length_error("Cannot double queue capacity");
 
-  auto newData = std::make_unique<int[]>(capacity * 2);
-  CopyTo(newData.get());
-  data.swap(newData);
+  int* newMem = new int[capacity * 2];
+  CopyTo(newMem);
+  delete[] pMem;
+  pMem = newMem;
   capacity *= 2;
-  head = data.get();
+  head = pMem;
   tail = head + count;
 }
 
