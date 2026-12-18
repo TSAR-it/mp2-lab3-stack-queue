@@ -1,16 +1,15 @@
 #include "tstack.h"
 
 #include <gtest/gtest.h>
-#include <stdexcept>
 
 TEST(TStack, rejects_zero_capacity)
 {
-  EXPECT_THROW(TStack(0), std::invalid_argument);
+  EXPECT_THROW(TStack(0), const char*);
 }
 
 TEST(TStack, rejects_negative_capacity)
 {
-  EXPECT_THROW(TStack(-1), std::invalid_argument);
+  EXPECT_THROW(TStack(-1), const char*);
 }
 
 TEST(TStack, is_empty_after_creation)
@@ -24,14 +23,14 @@ TEST(TStack, cannot_pop_from_empty_container)
 {
   TStack stack;
 
-  EXPECT_THROW(stack.Pop(), std::underflow_error);
+  EXPECT_THROW(stack.Pop(), const char*);
 }
 
 TEST(TStack, cannot_read_from_empty_container)
 {
   TStack stack;
 
-  EXPECT_THROW(stack.Top(), std::underflow_error);
+  EXPECT_THROW(stack.Top(), const char*);
 }
 
 TEST(TStack, uses_all_available_space)

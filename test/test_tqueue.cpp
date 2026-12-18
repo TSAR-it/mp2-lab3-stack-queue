@@ -1,16 +1,15 @@
 #include "tqueue.h"
 
 #include <gtest/gtest.h>
-#include <stdexcept>
 
 TEST(TQueue, rejects_zero_capacity)
 {
-  EXPECT_THROW(TQueue(0), std::invalid_argument);
+  EXPECT_THROW(TQueue(0), const char*);
 }
 
 TEST(TQueue, rejects_negative_capacity)
 {
-  EXPECT_THROW(TQueue(-1), std::invalid_argument);
+  EXPECT_THROW(TQueue(-1), const char*);
 }
 
 TEST(TQueue, is_empty_after_creation)
@@ -24,14 +23,14 @@ TEST(TQueue, cannot_pop_from_empty_container)
 {
   TQueue queue;
 
-  EXPECT_THROW(queue.Pop(), std::underflow_error);
+  EXPECT_THROW(queue.Pop(), const char*);
 }
 
 TEST(TQueue, cannot_read_from_empty_container)
 {
   TQueue queue;
 
-  EXPECT_THROW(queue.Front(), std::underflow_error);
+  EXPECT_THROW(queue.Front(), const char*);
 }
 
 TEST(TQueue, uses_all_available_space)

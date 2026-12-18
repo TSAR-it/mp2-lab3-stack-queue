@@ -1,20 +1,17 @@
 #include "tstack.h"
 
-#include <algorithm>
-#include <limits>
-#include <stdexcept>
-
 TStack::TStack(int size) : capacity(size), count(0)
 {
   if (capacity <= 0)
-    throw std::invalid_argument("Invalid stack capacity");
+    throw "Invalid stack capacity";
   pMem = new int[capacity];
 }
 
 TStack::TStack(const TStack& other) : TStack(other.capacity)
 {
   count = other.count;
-  std::copy_n(other.pMem, count, pMem);
+  for (int i = 0; i < count; ++i)
+    pMem[i] = other.pMem[i];
 }
 
 TStack::~TStack()
@@ -27,7 +24,8 @@ TStack& TStack::operator=(const TStack& other)
   if (this != &other)
   {
     int* newMem = new int[other.capacity];
-    std::copy_n(other.pMem, other.count, newMem);
+    for (int i = 0; i < other.count; ++i)
+      newMem[i] = other.pMem[i];
 
     delete[] pMem;
     pMem = newMem;
@@ -49,11 +47,14 @@ int TStack::GetCapacity() const
 
 void TStack::Grow()
 {
-  if (capacity > std::numeric_limits<int>::max() / 2)
-    throw std::length_error("Cannot double stack capacity");
+  // Убираем старший бит из максимального значения unsigned int.
+  const int maxInt = ~0u >> 1;
+  if (capacity > maxInt / 2)
+    throw "Cannot double stack capacity";
 
   int* newMem = new int[capacity * 2];
-  std::copy_n(pMem, count, newMem);
+  for (int i = 0; i < count; ++i)
+    newMem[i] = pMem[i];
   delete[] pMem;
   pMem = newMem;
   capacity *= 2;
@@ -86,6 +87,6 @@ int TStack::Pop()
 int TStack::Top() const
 {
   if (IsEmpty())
-    throw std::underflow_error("Stack is empty");
+    throw "Stack is empty";
   return pMem[count - 1];
 }
