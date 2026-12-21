@@ -1,5 +1,6 @@
 #include "tstack.h"
 #include "tqueue.h"
+#include "tdeque.h"
 
 #include <iostream>
 
@@ -15,6 +16,7 @@ int main()
 
   TStack stack;
   TQueue queue;
+  TDeque deque;
   std::cout << "Введите целые числа: ";
   for (int i = 0; i < size; ++i)
   {
@@ -26,6 +28,10 @@ int main()
     }
     stack.Push(value);
     queue.Push(value);
+    if (i % 2 == 0)
+      deque.PushBack(value);
+    else
+      deque.PushFront(value);
   }
 
   std::cout << "\nСтек:";
@@ -35,5 +41,8 @@ int main()
   std::cout << "\nОчередь:";
   while (!queue.IsEmpty())
     std::cout << ' ' << queue.Pop();
+  std::cout << "\nДек (вставка поочерёдно в конец и начало):";
+  while (!deque.IsEmpty())
+    std::cout << ' ' << deque.PopFront();
   std::cout << '\n';
 }
