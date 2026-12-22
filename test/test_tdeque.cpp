@@ -102,3 +102,59 @@ TEST(TDeque, assignment_preserves_order_when_full)
   for (int i = 0; i <= 2; ++i)
     ASSERT_EQ(i, target.PopFront());
 }
+
+TEST(TDeque, indexes_from_head_across_array_boundary)
+{
+  TDeque<int> deque(4);
+  deque.PushBack(2);
+  deque.PushBack(3);
+  deque.PushFront(1);
+  const auto& view = deque;
+
+  for (int i = 0; i < view.GetSize(); ++i)
+    EXPECT_EQ(i + 1, view[i]);
+}
+
+TEST(TDeque, index_returns_writable_reference)
+{
+  TDeque<std::string> deque(2);
+  deque.PushFront("first");
+  deque.PushBack("last");
+  deque[1] = "changed";
+
+  EXPECT_EQ("changed", deque.Back());
+}
+
+TEST(TDeque, indexes_follow_removal_and_growth)
+{
+  TDeque<int> deque(2);
+  deque.PushBack(1);
+  deque.PushBack(2);
+  deque.PopFront();
+  deque.PushBack(3);
+  deque.PushBack(4);
+
+  for (int i = 0; i < deque.GetSize(); ++i)
+    EXPECT_EQ(i + 2, deque[i]);
+}
+
+TEST(TDeque, rejects_index_into_empty_deque)
+{
+  TDeque<int> deque;
+  EXPECT_THROW(deque[0], const char*);
+}
+
+TEST(TDeque, rejects_negative_index)
+{
+  TDeque<int> deque;
+  deque.PushBack(1);
+  EXPECT_THROW(deque[-1], const char*);
+}
+
+TEST(TDeque, const_index_rejects_unused_capacity)
+{
+  TDeque<int> deque(4);
+  deque.PushBack(1);
+  const auto& view = deque;
+  EXPECT_THROW(view[view.GetSize()], const char*);
+}

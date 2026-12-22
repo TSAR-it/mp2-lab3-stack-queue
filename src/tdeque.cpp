@@ -96,6 +96,29 @@ bool TDeque<T>::IsFull() const
 }
 
 template<class T>
+int TDeque<T>::PhysicalIndex(int index) const
+{
+  if (index < 0 || index >= count)
+    throw "Deque index out of range";
+
+  // Индекс отсчитываем от head и при необходимости переходим к началу массива.
+  unsigned int offset = static_cast<unsigned int>(head - pMem);
+  return (offset + index) % capacity;
+}
+
+template<class T>
+T& TDeque<T>::operator[](int index)
+{
+  return pMem[PhysicalIndex(index)];
+}
+
+template<class T>
+const T& TDeque<T>::operator[](int index) const
+{
+  return pMem[PhysicalIndex(index)];
+}
+
+template<class T>
 void TDeque<T>::Grow()
 {
   const int maxInt = ~0u >> 1;

@@ -12,6 +12,7 @@ private:
   T* tail; // место следующей вставки
   T* pMem;
 
+  int PhysicalIndex(int index) const;
   void Grow();
   void Swap(TDeque& other) noexcept;
   T* Next(T* position) const;
@@ -28,6 +29,9 @@ public:
   int GetCapacity() const;
   bool IsEmpty() const;
   bool IsFull() const;
+
+  T& operator[](int index);
+  const T& operator[](int index) const;
 
   void PushFront(const T& value);
   void PushBack(const T& value);
